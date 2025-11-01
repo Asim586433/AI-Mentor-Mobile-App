@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mentor Mobile App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #28a745;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .mobile-container {
+            width: 360px;
+            height: 700px;
+            background: var(--dark);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+        }
+        
+        .screen {
+            width: 100%;
+            height: calc(100% - 40px);
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .content {
+            padding: 20px;
+            height: calc(100% - 120px);
+            overflow-y: auto;
+        }
+        
+        .nav-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--gray);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .feature:hover {
+            transform: translateY(-3px);
+        }
+        
+        .feature i {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .chat-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 18px;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.bot .message-content {
+            background: #f0f4ff;
+            color: var(--dark);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+        }
+        
+        .chat-input button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .task-checkbox.checked {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .task-info {
+            flex: 1;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .task-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .task-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 4px;
+            width: 65%;
+        }
+        
+        .profile-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        
+        .toggle {
+            width: 50px;
+            height: 26px;
+            background: #ddd;
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .toggle.active {
+            background: var(--primary);
+        }
+        
+        .toggle-knob {
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        
+        .toggle.active .toggle-knob {
+            transform: translateX(24px);
+        }
+        
+        .code-editor {
+            background: #2d2d2d;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #f8f8f2;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        
+        .code-line {
+            margin-bottom: 5px;
+        }
+        
+        .code-comment {
+            color: #6272a4;
+        }
+        
+        .code-keyword {
+            color: #ff79c6;
+        }
+        
+        .code-function {
+            color: #50fa7b;
+        }
+        
+        .code-string {
+            color: #f1fa8c;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-battery-three-quarters"></i>
+            </span>
+        </div>
+        
+        <!-- Home Screen -->
+        <div class="screen active" id="home-screen">
+            <div class="header">
+                <h1>AI Mentor</h1>
+                <p>Your Mobile Development Assistant</p>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <h3>Today's Focus</h3>
+                    <p>Implement user authentication in your React Native app</p>
+                    <div class="progress-bar">
+                        <div class="progress"></div>
+                    </div>
+                    <p>65% completed</p>
+                </div>
+                
+                <h3>Quick Actions</h3>
+                <div class="feature-grid">
+                    <div class="feature" onclick="showScreen('code-screen')">
+                        <i class="fas fa-code"></i>
+                        <p>Code Help</p>
+                    </div>
+                    <div class="feature" onclick="showScreen('chat-screen')">
+                        <i class="fas fa-robot"></i>
+                        <p>AI Assistant</p>
+                    </div>
+                    <div class="feature" onclick="showScreen('tasks-screen')">
+                        <i class="fas fa-tasks"></i>
+                        <p>My Tasks</p>
+                    </div>
+                    <div class="feature" onclick="showScreen('learn-screen')">
+                        <i class="fas fa-graduation-cap"></i>
+                        <p>Learn</p>
+                    </div>
+                </div>
+                
+                <h3>Recent Projects</h3>
+                <div class="card">
+                    <h4>E-commerce App</h4>
+                    <p>React Native • Firebase • Stripe</p>
+                    <p>Last updated: 2 hours ago</p>
+                </div>
+                <div class="card">
+                    <h4>Fitness Tracker</h4>
+                    <p>Flutter • Health APIs • MongoDB</p>
+                    <p>Last updated: 1 day ago</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Screen -->
+        <div class="screen" id="chat-screen">
+            <div class="header">
+                <h1>AI Assistant</h1>
+                <p>Ask me anything about mobile development</p>
+            </div>
+            <div class="content">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message bot">
+                            <div class="message-content">
+                                Hi! I'm your AI mentor. How can I help with your mobile app development today?
+                            </div>
+                        </div>
+                        <div class="message user">
+                            <div class="message-content">
+                                How do I implement push notifications in React Native?
+                            </div>
+                        </div>
+                        <div class="message bot">
+                            <div class="message-content">
+                                For push notifications in React Native, you can use libraries like react-native-push-notification. First, install it and configure for both iOS and Android platforms.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="message-input" placeholder="Type your question...">
+                        <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tasks Screen -->
+        <div class="screen" id="tasks-screen">
+            <div class="header">
+                <h1>My Tasks</h1>
+                <p>Manage your development tasks</p>
+            </div>
+            <div class="content">
+                <div class="task-item">
+                    <div class="task-checkbox" onclick="toggleTask(this)">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="task-info">
+                        <div class="task-title">Implement user authentication</div>
+                        <div class="task-desc">Add login/signup with Firebase Auth</div>
+                    </div>
+                    <div class="task-date">Today</div>
+                </div>
+                <div class="task-item">
+                    <div class="task-checkbox checked" onclick="toggleTask(this)">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="task-info">
+                        <div class="task-title">Design home screen UI</div>
+                        <div class="task-desc">Create mockups in Figma</div>
+                    </div>
+                    <div class="task-date">Yesterday</div>
+                </div>
+                <div class="task-item">
+                    <div class="task-checkbox" onclick="toggleTask(this)">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="task-info">
+                        <div class="task-title">Set up database schema</div>
+                        <div class="task-desc">Plan Firestore collections</div>
+                    </div>
+                    <div class="task-date">Tomorrow</div>
+                </div>
+                <div class="task-item">
+                    <div class="task-checkbox" onclick="toggleTask(this)">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="task-info">
+                        <div class="task-title">Test on physical devices</div>
+                        <div class="task-desc">iOS and Android testing</div>
+                    </div>
+                    <div class="task-date">This week</div>
+                </div>
+                
+                <div class="btn" onclick="addNewTask()">Add New Task</div>
+            </div>
+        </div>
+        
+        <!-- Code Screen -->
+        <div class="screen" id="code-screen">
+            <div class="header">
+                <h1>Code Assistant</h1>
+                <p>Get help with your code</p>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <h3>Code Example: API Call</h3>
+                    <div class="code-editor">
+                        <div class="code-line"><span class="code-keyword">const</span> <span class="code-function">fetchUserData</span> = <span class="code-keyword">async</span> () => {</div>
+                        <div class="code-line">&nbsp;&nbsp;<span class="code-keyword">try</span> {</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">const</span> response = <span class="code-keyword">await</span> <span class="code-function">fetch</span>(<span class="code-string">'https://api.example.com/users'</span>);</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">const</span> data = <span class="code-keyword">await</span> response.<span class="code-function">json</span>();</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-function">setUserData</span>(data);</div>
+                        <div class="code-line">&nbsp;&nbsp;} <span class="code-keyword">catch</span> (error) {</div>
+                        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-function">console</span>.<span class="code-function">error</span>(<span class="code-string">'Error fetching data:'</span>, error);</div>
+                        <div class="code-line">&nbsp;&nbsp;}</div>
+                        <div class="code-line">};</div>
+                    </div>
+                    <button class="btn" onclick="copyCode()">Copy Code</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Generate Code</h3>
+                    <p>Describe what you need:</p>
+                    <input type="text" placeholder="e.g., navigation between screens" style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;">
+                    <button class="btn" onclick="generateCode()">Generate Code</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Screen -->
+        <div class="screen" id="profile-screen">
+            <div class="header">
+                <h1>Profile</h1>
+                <p>Your account and settings</p>
+            </div>
+            <div class="content">
+                <div class="profile-header">
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2>Alex Developer</h2>
+                    <p>Mobile App Developer</p>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">87</div>
+                        <div class="stat-label">Tasks Done</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">34</div>
+                        <div class="stat-label">AI Helps</div>
+                    </div>
+                </div>
+                
+                <h3>Settings</h3>
+                <div class="card">
+                    <div class="settings-item">
+                        <span>Push Notifications</span>
+                        <div class="toggle active" onclick="toggleSetting(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <span>Dark Mode</span>
+                        <div class="toggle" onclick="toggleSetting(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <span>Code Suggestions</span>
+                        <div class="toggle active" onclick="toggleSetting(this)">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn">Edit Profile</button>
+                <button class="btn" style="background: #6c757d;">Log Out</button>
+            </div>
+        </div>
+        
+        <!-- Learn Screen -->
+        <div class="screen" id="learn-screen">
+            <div class="header">
+                <h1>Learn</h1>
+                <p>Expand your mobile development skills</p>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <h3>React Native Fundamentals</h3>
+                    <p>Learn the basics of building mobile apps with React Native</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 30%;"></div>
+                    </div>
+                    <p>30% completed</p>
+                    <button class="btn">Continue</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Flutter UI Design</h3>
+                    <p>Create beautiful interfaces with Flutter widgets</p>
+                    <button class="btn">Start Course</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Mobile App Publishing</h3>
+                    <p>Guide to publishing on App Store and Google Play</p>
+                    <button class="btn">Start Course</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Bar -->
+        <div class="nav-bar">
+            <div class="nav-item active" onclick="showScreen('home-screen')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('chat-screen')">
+                <i class="fas fa-comments"></i>
+                <span>Chat</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('tasks-screen')">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('code-screen')">
+                <i class="fas fa-code"></i>
+                <span>Code</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('profile-screen')">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Code copied to clipboard!
+    </div>
+
+    <script>
+        // Screen navigation
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set the appropriate nav item as active
+            if (screenId === 'home-screen') {
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (screenId === 'chat-screen') {
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+            } else if (screenId === 'tasks-screen') {
+                document.querySelectorAll('.nav-item')[2].classList.add('active');
+            } else if (screenId === 'code-screen') {
+                document.querySelectorAll('.nav-item')[3].classList.add('active');
+            } else if (screenId === 'profile-screen') {
+                document.querySelectorAll('.nav-item')[4].classList.add('active');
+            }
+        }
+        
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatMessages = document.getElementById('chat-messages');
+                
+                // Add user message
+                const userMessage = document.createElement('div');
+                userMessage.className = 'message user';
+                userMessage.innerHTML = `<div class="message-content">${message}</div>`;
+                chatMessages.appendChild(userMessage);
+                
+                // Clear input
+                input.value = '';
+                
+                // Simulate AI response after a delay
+                setTimeout(() => {
+                    const botMessage = document.createElement('div');
+                    botMessage.className = 'message bot';
+                    
+                    // Simple response logic based on keywords
+                    let response = "I can help with that! Could you provide more details?";
+                    if (message.toLowerCase().includes('react native')) {
+                        response = "For React Native, consider using Expo for faster development or the CLI for more control.";
+                    } else if (message.toLowerCase().includes('flutter')) {
+                        response = "Flutter is great for consistent UI across platforms. Have you tried their new Material 3 components?";
+                    } else if (message.toLowerCase().includes('database')) {
+                        response = "For mobile databases, consider Firebase Firestore for real-time data or SQLite for local storage.";
+                    }
+                    
+                    botMessage.innerHTML = `<div class="message-content">${response}</div>`;
+                    chatMessages.appendChild(botMessage);
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1000);
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // Allow sending message with Enter key
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Task completion toggle
+        function toggleTask(checkbox) {
+            checkbox.classList.toggle('checked');
+        }
+        
+        // Add new task
+        function addNewTask() {
+            const taskName = prompt("Enter task name:");
+            if (taskName) {
+                // In a real app, this would add to the task list
+                alert(`Task "${taskName}" added!`);
+            }
+        }
+        
+        // Toggle settings
+        function toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+        }
+        
+        // Copy code to clipboard
+        function copyCode() {
+            // In a real app, this would copy the actual code
+            showNotification('Code copied to clipboard!');
+        }
+        
+        // Generate code
+        function generateCode() {
+            showNotification('Generating code...');
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
